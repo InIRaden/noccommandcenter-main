@@ -1,0 +1,125 @@
+:root {
+  --radius: 0.625rem;
+  --background: #0c1220;
+  --foreground: #edf4ff;
+  --card: #111a2d;
+  --card-foreground: #edf4ff;
+  --popover: #111a2d;
+  --popover-foreground: #edf4ff;
+  --primary: #2dd4bf;
+  --primary-foreground: #0b1720;
+  --secondary: #172237;
+  --secondary-foreground: #edf4ff;
+  --muted: #1a2540;
+  --muted-foreground: #a7b4d1;
+  --accent: #243453;
+  --accent-foreground: #edf4ff;
+  --destructive: #ef4444;
+  --destructive-foreground: #ffffff;
+  --border: rgba(255, 255, 255, 0.09);
+  --input: rgba(255, 255, 255, 0.12);
+  --ring: #2dd4bf;
+  --status-up: #34d399;
+  --status-up-foreground: #082017;
+  --status-warning: #fbbf24;
+  --status-warning-foreground: #251b00;
+  --status-down: #f87171;
+  --status-down-foreground: #fff2f2;
+  --glow-up: 0 0 24px rgba(52, 211, 153, 0.45);
+  --glow-down: 0 0 24px rgba(248, 113, 113, 0.55);
+  --glow-warning: 0 0 20px rgba(251, 191, 36, 0.45);
+  --gradient-noc:
+    radial-gradient(ellipse at top, rgba(45, 212, 191, 0.14), transparent 60%),
+    linear-gradient(180deg, #0c1220, #0a0f19);
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background: var(--gradient-noc);
+    color: var(--foreground);
+    min-height: 100vh;
+    font-family:
+      Inter,
+      "Segoe UI",
+      system-ui,
+      -apple-system,
+      BlinkMacSystemFont,
+      sans-serif;
+    letter-spacing: 0.01em;
+  }
+}
+
+@keyframes pulse-down {
+  0%,
+  100% {
+    box-shadow: var(--glow-down);
+    opacity: 1;
+  }
+  50% {
+    box-shadow: 0 0 8px oklch(0.62 0.24 25 / 0.4);
+    opacity: 0.75;
+  }
+}
+@keyframes pulse-up {
+  0%,
+  100% {
+    box-shadow: var(--glow-up);
+  }
+  50% {
+    box-shadow: 0 0 10px oklch(0.74 0.18 150 / 0.35);
+  }
+}
+@keyframes pulse-warning {
+  0%,
+  100% {
+    box-shadow: var(--glow-warning);
+  }
+  50% {
+    box-shadow: 0 0 10px oklch(0.82 0.17 85 / 0.35);
+  }
+}
+
+.status-dot {
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 9999px;
+  display: inline-block;
+}
+.status-dot-up {
+  background: var(--status-up);
+  animation: pulse-up 2.4s ease-in-out infinite;
+}
+.status-dot-warning {
+  background: var(--status-warning);
+  animation: pulse-warning 1.8s ease-in-out infinite;
+}
+.status-dot-down {
+  background: var(--status-down);
+  animation: pulse-down 1s ease-in-out infinite;
+}
+
+.card-up {
+  border-color: oklch(0.74 0.18 150 / 0.35);
+}
+.card-warning {
+  border-color: oklch(0.82 0.17 85 / 0.45);
+}
+.card-down {
+  border-color: rgba(248, 113, 113, 0.35);
+  box-shadow:
+    0 0 0 1px rgba(248, 113, 113, 0.22),
+    var(--glow-down);
+}
+
+::selection {
+  background: rgba(45, 212, 191, 0.35);
+  color: var(--foreground);
+}

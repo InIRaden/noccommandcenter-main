@@ -1,0 +1,220 @@
+<div class="page-shell">
+  <div aria-hidden="true" class="backdrop-orb orb-left"></div>
+  <div aria-hidden="true" class="backdrop-orb orb-right"></div>
+  <div aria-hidden="true" class="backdrop-grid"></div>
+
+  <header class="topbar">
+    <div class="topbar__brand">
+      <div class="brand-mark">NOC</div>
+      <div>
+        <p class="eyebrow">Service Reliability Initiative</p>
+        <h1>Centralized Monitoring Command Center</h1>
+      </div>
+    </div>
+
+    <div class="topbar__actions">
+      <span class="pill pill-neutral">
+        <span class="live-dot"></span>
+        Live update: {{ countdown$ | async }}s
+      </span>
+      <div class="mode-switch">
+        <button type="button" [class.active]="(errorMode$ | async) === 0" (click)="setErrorMode(0)">
+          Live
+        </button>
+        <button
+          type="button"
+          [class.active]="(errorMode$ | async) === 404"
+          (click)="setErrorMode(404)"
+        >
+          404
+        </button>
+        <button
+          type="button"
+          [class.active]="(errorMode$ | async) === 500"
+          (click)="setErrorMode(500)"
+        >
+          500
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="content">
+    <section class="hero-grid">
+      <article class="hero-card">
+        <div class="hero-badge">High glanceability mode</div>
+        <h2>Lihat layanan yang sehat, warning, atau bleeding dalam satu layar.</h2>
+        <p>
+          Dashboard ini dirancang untuk tim Support Engineer dan System Administrator agar status
+          layanan kritikal bisa terbaca dari jauh, masalah terdeteksi lebih cepat, dan Mean Time to
+          Discovery turun drastis.
+        </p>
+
+        <div class="summary-grid" *ngIf="services$ | async as services">
+          <div class="summary-tile">
+            <span>Healthy</span>
+            <strong class="text-status-up">{{ counts(services).UP }}</strong>
+          </div>
+          <div class="summary-tile">
+            <span>Warning</span>
+            <strong class="text-status-warning">{{ counts(services).WARNING }}</strong>
+          </div>
+          <div class="summary-tile">
+            <span>Down</span>
+            <strong class="text-status-down">{{ counts(services).DOWN }}</strong>
+          </div>
+          <div class="summary-tile">
+            <span>Total</span>
+            <strong>{{ services.length }}</strong>
+          </div>
+        </div>
+      </article>
+
+      <aside class="hero-side">
+        <h3>Tujuan aplikasi</h3>
+        <p>
+          Satu pusat pantau untuk melihat status layanan, membaca log stream, dan bertahan saat API
+          error tanpa menghentikan dashboard.
+        </p>
+
+        <div class="status-meter-group" *ngIf="services$ | async as services">
+          <div class="status-meter">
+            <div class="status-meter__row">
+              <span>Healthy</span>
+              <strong>{{ counts(services).UP }}/{{ services.length }}</strong>
+            </div>
+            <div class="status-meter__bar">
+              <span
+                class="fill fill-up"
+                [style.width]="meterWidth(counts(services).UP, services.length)"
+              ></span>
+            </div>
+          </div>
+          <div class="status-meter">
+            <div class="status-meter__row">
+              <span>Warning</span>
+              <strong>{{ counts(services).WARNING }}/{{ services.length }}</strong>
+            </div>
+            <div class="status-meter__bar">
+              <span
+                class="fill fill-warning"
+                [style.width]="meterWidth(counts(services).WARNING, services.length)"
+              ></span>
+            </div>
+          </div>
+          <div class="status-meter">
+            <div class="status-meter__row">
+              <span>Down</span>
+              <strong>{{ counts(services).DOWN }}/{{ services.length }}</strong>
+            </div>
+            <div class="status-meter__bar">
+              <span
+                class="fill fill-down"
+                [style.width]="meterWidth(counts(services).DOWN, services.length)"
+              ></span>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <ng-container *ngIf="error$ | async as error">
+      <section class="error-banner" *ngIf="error">
+        <strong>API Error {{ error.code }}</strong>
+        <p>{{ error.message }}</p>
+        <span>Dashboard tetap aktif dan menampilkan data terakhir yang diketahui.</span>
+      </section>
+    </ng-container>
+
+    <section class="dashboard-grid" *ngIf="services$ | async as services">
+      <article class="panel panel-services">
+        <div class="panel-header">
+          <div>
+            <p class="eyebrow">Service List View</p>
+            <h3>Daftar layanan</h3>
+          </div>
+          <span class="panel-count">{{ services.length }} dipantau</span>
+        </div>
+
+        <div class="service-grid">
+          <button
+            *ngFor="let service of orderedServices(services)"
+            type="button"
+            class="service-card"
+            [class.active]="service.id === selectedId"
+            [class.card-up]="service.status === 'UP'"
+            [class.card-warning]="service.status === 'WARNING'"
+            [class.card-down]="service.status === 'DOWN'"
+            (click)="selectService(service)"
+          >
+            <div class="service-card__top">
+              <div>
+                <div class="service-name-row">
+                  <span [class]="statusDotClass(service.status)"></span>
+                  <h4>{{ service.name }}</h4>
+                </div>
+                <p>{{ service.version }} · {{ service.region }}</p>
+              </div>
+              <span class="status-badge" [ngClass]="statusBadgeClass(service.status)">{{
+                service.status
+              }}</span>
+            </div>
+
+            <div class="service-card__meta">
+              <span>Heartbeat terakhir: {{ timeAgo(service.lastHeartbeat) }}</span>
+              <strong>{{ service.uptime.toFixed(2) }}%</strong>
+            </div>
+          </button>
+        </div>
+      </article>
+
+      <aside class="panel panel-log">
+        <div class="panel-header">
+          <div>
+            <p class="eyebrow">Detailed View</p>
+            <h3>Log stream</h3>
+          </div>
+          <span class="panel-count">{{ selectedService(services)?.status ?? "N/A" }}</span>
+        </div>
+
+        <ng-container *ngIf="selectedService(services) as selectedService">
+          <div class="detail-card">
+            <div class="detail-card__top">
+              <div>
+                <h4>{{ selectedService.name }}</h4>
+                <p>{{ selectedService.version }} · {{ selectedService.region }}</p>
+                <span>Heartbeat terakhir {{ timeAgo(selectedService.lastHeartbeat) }}</span>
+              </div>
+              <span class="status-badge" [ngClass]="statusBadgeClass(selectedService.status)">{{
+                selectedService.status
+              }}</span>
+            </div>
+
+            <div class="log-error" *ngIf="logError; else logStream">
+              <strong>{{ logError.code }} — {{ logError.message }}</strong>
+              <span>Simulasi error menunjukkan bagaimana UI bertahan saat API gagal.</span>
+            </div>
+
+            <ng-template #logStream>
+              <ul class="log-list">
+                <li *ngFor="let log of logs">
+                  <time>{{ log.timestamp | date: "HH:mm:ss" }}</time>
+                  <span
+                    class="log-level"
+                    [ngClass]="{
+                      error: log.level === 'ERROR',
+                      warn: log.level === 'WARN',
+                      info: log.level === 'INFO',
+                    }"
+                    >{{ log.level }}</span
+                  >
+                  <p>{{ log.message }}</p>
+                </li>
+              </ul>
+            </ng-template>
+          </div>
+        </ng-container>
+      </aside>
+    </section>
+  </main>
+</div>
